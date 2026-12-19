@@ -1,21 +1,28 @@
-# Gaussian Wave for Kitty
+# 5D Space
 
-This repository keeps the original Gaussian Wave shader alongside three smoother variants.
+A collection of animated topographic backgrounds for Kitty.
+The signature preset folds blue and green contour lines into shifting, angular shapes.
+All five original Gaussian Wave presets still work under their existing names.
 
-## Versions
+## Try it
 
-- `original/` contains the original colored topographic Gaussian Wave.
-- `soft/` contains a smoother colored version with broader forms and fewer fine details.
-- `hard/` contains sharper, denser topographic contours.
-- `monochrome/` contains a very soft black-and-white version.
-- `monochrome-contours/` contains a black-and-white version with more visible contour lines.
+Copy the contents of one preset folder into your Kitty shader directory.
+For example, run these commands from the repository root to try 5D Space in a new window.
 
-Each directory is a complete shader bundle. It includes its Kitty `.pipeline`, `.slang` shader, and the three shared Osaka effects needed by the pipeline.
+```sh
+mkdir -p ~/.config/kitty/shaders
+cp -R soft/. ~/.config/kitty/shaders/
+kitty -o custom_shaders=5d-space
+```
 
-## Install
+To keep it enabled, add `custom_shaders 5d-space` to `kitty.conf`.
 
-Copy the contents of one version directory into `~/.config/kitty/shaders/`.
+| Folder | Preset | Appearance |
+| --- | --- | --- |
+| [soft](soft/) | `5d-space` or `gaussian-wave-soft` | Folded blue and green contours |
+| [original](original/) | `gaussian-wave` | Original topographic map |
+| [hard](hard/) | `gaussian-wave-hard` | Dense, sharp contours |
+| [monochrome](monochrome/) | `gaussian-wave-mono` | Silvery folds |
+| [monochrome-contours](monochrome-contours/) | `gaussian-wave-mono-contours` | Silvery folds with more contour lines |
 
-Enable that version in `kitty.conf` with `custom_shaders <version-name>.pipeline`, or launch Kitty with `kitty -o custom_shaders=<version-name>.pipeline`.
-
-The original files remain unchanged in `original/`.
+Each folder includes the shader, its pipeline and the supporting `osaka-effects` files.
