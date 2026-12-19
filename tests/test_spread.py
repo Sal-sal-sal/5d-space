@@ -25,7 +25,7 @@ class SpreadTest(unittest.TestCase):
 
     def test_every_preset_round_trip(self):
         presets = list(self.shaders.glob("*.pipeline"))
-        self.assertEqual(len(presets), 12)
+        self.assertEqual(len(presets), 6)
         for preset in presets:
             with self.subTest(preset=preset.stem):
                 original = preset.read_text()

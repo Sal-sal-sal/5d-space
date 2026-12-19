@@ -1,103 +1,114 @@
-# 5D Space
+# 5D Gaussian (5D Space)
 
-Animated topographic backgrounds for Kitty.
-Choose the folded 5D Space pattern or one of six smooth Gaussian Noise presets.
-All presets leave syntax colors intact and soften the background behind text.
+The original 5D Space project with angular, folded contours and five earlier Gaussian Wave presets.
 
-## Install
+[Project page](https://saladin-fun-staff.vercel.app/fun_staff/5d-gaussian/) · [Download shader ZIP](https://saladin-fun-staff.vercel.app/fun_staff/5d-gaussian.zip)
 
-Use a version of Kitty with Slang custom shaders.
-These commands install both collections and the optional Python 3 helper.
-If you have customized any pipeline files, save a copy before reinstalling.
+![5D Gaussian running in Kitty](preview.webp)
+
+## Requirements
+
+- Kitty 0.51.1 is the tested baseline on macOS. Other builds need Kitty’s Slang custom shader support.
+- Use a shell and Git for the clone commands, or a ZIP extractor for the downloadable bundle.
+- Kitty compiles the included shader files when it loads the pipeline. No external shader compiler is required.
+
+[Kitty custom shader documentation](https://sw.kovidgoyal.net/kitty/custom-shaders/)
+
+## Try in a new window
 
 ```sh
 git clone https://github.com/Sal-sal-sal/5d-space.git
 cd 5d-space
-mkdir -p ~/.config/kitty/shaders ~/.local/bin
-for folder in gaussian-noise original soft hard monochrome monochrome-contours; do
-    cp -R "$folder/." ~/.config/kitty/shaders/
-done
-install -m 755 bin/kitty-spread ~/.local/bin/kitty-spread
-kitty -o custom_shaders=gaussian-noise-silk
+kitty -o "custom_shaders=$PWD/soft/5d-space.pipeline"
 ```
 
-To enable a preset at startup, put `custom_shaders gaussian-noise-silk` in `kitty.conf`.
-Replace the name with any preset below.
+The absolute path loads the pipeline from the checkout and leaves `kitty.conf` as it is.
+For a ZIP download, extract it into an empty directory and run `kitty -o "custom_shaders=$PWD/5d-space.pipeline"` from the extracted folder.
 
-## Adjust wave spread
+## Install by preset name
 
-Try `2.0` to bring the waves into the upper part of the window.
-Larger values widen the ridges and move the upper wave toward the top edge.
-The lower wave stays in view.
-The animation speed stays the same.
+From the repository root, copy the pipeline and its support files into the active Kitty shader directory.
+If a file already exists, `cp -Ri` asks before replacing it.
+Review differences before replacing a customized file.
 
 ```sh
-kitty-spread gaussian-noise 2.0 --open
+kitty_dir="${KITTY_CONFIG_DIRECTORY:-${XDG_CONFIG_HOME:-$HOME/.config}/kitty}"
+mkdir -p "$kitty_dir/shaders"
+cp -Ri soft/. "$kitty_dir/shaders/"
+kitty -o custom_shaders=5d-space
 ```
 
-The helper saves the value for that preset only.
-`--open` launches a new Kitty window with the updated shader.
-Existing windows keep their current rendering until the shader is reloaded.
-If `~/.local/bin` is outside your PATH, run `~/.local/bin/kitty-spread` instead.
+For an extracted ZIP, copy the contents of the extracted folder instead of `soft/.`.
+Install alternate presets from their folders if this project lists them below.
 
-| Value | Layout |
-| --- | --- |
-| `0.5` | Narrowest band |
-| `1.0` | Original layout and default |
-| `1.5` | More room between the waves |
-| `2.0` | Wide coverage toward the top and sides |
-| `2.5` | Widest spread |
+## Enable at startup
 
-![Gaussian Noise rendered in Kitty at 0.5, 1.0, 2.0 and 2.5](docs/spread.png)
-
-Any decimal value from 0.5 through 2.5 works.
-Use the exact preset name, including any suffix.
-
-```sh
-# Read the current value
-kitty-spread gaussian-noise
-
-# Change a single preset without opening a window
-kitty-spread gaussian-noise-mono-soft 1.75
-
-# Restore the original spread and try it
-kitty-spread gaussian-noise 1.0 --open
-```
-
-### Manual setup
-
-You can also edit the first setting in the preset's pipeline file, for example [gaussian-noise.pipeline](gaussian-noise/gaussian-noise.pipeline).
-The default installed path is `~/.config/kitty/shaders/gaussian-noise.pipeline`.
-Change the existing line to the desired value.
+Set the following line in `kitty.conf` inside the active Kitty configuration directory.
 
 ```text
-var float SPREAD = 2.0
+custom_shaders 5d-space
 ```
 
-Save the file and run `kitty -o custom_shaders=gaussian-noise`.
-Each pipeline has its own setting, including the two names for 5D Space.
+Replace an existing `custom_shaders` setting if you want this preset to take its place.
+The change takes effect in a new Kitty process.
+To disable it, remove the line or restore your previous setting and open Kitty again.
 
-## Gaussian Noise
+## Presets
 
-[Gaussian Noise](gaussian-noise/) uses a continuous, Gaussian-filtered wave field with an 80-second loop.
-The monochrome versions desaturate the background while preserving terminal colors.
-
-| Surface | Blue and mint | Black and white |
+| Source folder | Preset | Style |
 | --- | --- | --- |
-| Smooth contour lines | `gaussian-noise` | `gaussian-noise-mono` |
-| Broad ribbons of light | `gaussian-noise-silk` | `gaussian-noise-mono-silk` |
-| Soft glow without lines | `gaussian-noise-soft` | `gaussian-noise-mono-soft` |
-
-![All six Gaussian Noise presets in Kitty](docs/variants.png)
-
-## 5D Space and Gaussian Wave
-
-The earlier presets still work under their original names.
-
-| Folder | Preset | Appearance |
-| --- | --- | --- |
-| [soft](soft/) | `5d-space` or `gaussian-wave-soft` | Folded blue and green contours |
+| [soft](soft/) | `5d-space` | Signature blue and green folds |
+| [soft](soft/) | `gaussian-wave-soft` | Signature pattern with its original name |
 | [original](original/) | `gaussian-wave` | Original topographic map |
-| [hard](hard/) | `gaussian-wave-hard` | Dense, sharp contours |
+| [hard](hard/) | `gaussian-wave-hard` | Dense contours |
 | [monochrome](monochrome/) | `gaussian-wave-mono` | Silvery folds |
-| [monochrome-contours](monochrome-contours/) | `gaussian-wave-mono-contours` | Silvery folds with more contour lines |
+| [monochrome-contours](monochrome-contours/) | `gaussian-wave-mono-contours` | Silvery folds with denser contours |
+
+Each directory is a complete bundle.
+To try another one directly, substitute its source folder and preset in the launch command.
+The newer Gaussian Noise project lives in [its own repository](https://github.com/Sal-sal-sal/gaussian-noise).
+
+## Configure
+
+Open the installed `5d-space.pipeline` and edit `var float SPREAD = 1.0`.
+Start a new Kitty process to see the change.
+Alternatively, run the included helper with Python 3 available.
+
+```sh
+./bin/kitty-spread 5d-space 2.0 --open
+./bin/kitty-spread 5d-space
+./bin/kitty-spread 5d-space 1.0 --open
+```
+
+The first command sets a wide spread and opens a new window.
+The second reads the setting and the last restores the default.
+The helper saves the value per preset.
+See [spread examples](docs/spread.png).
+
+| Setting | Values | Effect |
+| --- | --- | --- |
+| `SPREAD` | 0.5–2.5 | 1.0 keeps the default framing. Try 2.0 for more coverage toward the top and sides. |
+
+## Verify and troubleshoot
+
+Try the launch command with debug output.
+
+```sh
+kitty --debug-rendering -o "custom_shaders=$PWD/soft/5d-space.pipeline"
+```
+
+Confirm that the pipeline loads and the background appears behind normal terminal text.
+
+- **No effect.** Check kitty --version, then try the absolute pipeline command. A relative preset name only works after installation in the active Kitty shader directory.
+- **Missing shader.** Keep the dependency folders beside the pipeline. Open a fresh Kitty process with --debug-rendering to inspect shader errors.
+- **Config change appears ignored.** Start a new Kitty process after editing a pipeline or kitty.conf. Check for duplicate custom_shaders settings and config includes.
+- **Background is faint.** Try setting background_opacity to 1 for a quick comparison. Terminal opacity and theme colors affect how the shader looks.
+
+## Agent skill
+
+Use the [Kitty shader installation skill](https://saladin-fun-staff.vercel.app/fun_staff/skill/) for project selection, prerequisite checks, installation and verification.
+
+## Contributing
+
+Pull requests and issues are welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for what to include.
