@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Read or set the spread of an installed Kitty wave preset."""
+
+import argparse
+import os
+import re
+import stat
+import tempfile
+from pathlib import Path
+
+SETTING = re.compile(r'(?m)^([ \t]*var[ \t]+float[ \t]+SPREAD[ \t]*=[ \t]*)([0-9.]+)(?=[ \t]*(?:#.*)?$)')
+
+
+def shader_directory():
+    config = os.environ.get("KITTY_CONFIG_DIRECTORY")
+    if config:
+        return Path(config).expanduser() / "shaders"
+    root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return root / "kitty" / "shaders"
+
+
+def write_setting(path, contents):
+    mode = stat.S_IMODE(path.stat().st_mode)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            handle.write(contents.encode())
+            handle.flush()
+            temp.chmod(mode)
+            temp.replace(path)
+        finally:
+            if temp.exists():
+                temp.unlink()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("preset", help="Preset name, e.g. gaussian-noise-silk")
+    parser.add_argument("spread", nargs="?", type=float, help="0.5 to 2.5, default layout 1.0")
+    parser.add_argument("--open", action="store_true", help="Open a new Kitty window with this preset")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.preset):
+        parser.error("Use the preset name without a directory or .pipeline extension")
+    if args.spread is not None and not 0.5 <= args.spread <= 2.5:
+        parser.error("Choose a spread from 0.5 to 2.5")
+
+    path = shader_directory() / (args.preset + ".pipeline")
+    if path.is_symlink() or not path.is_file():
+        parser.error(f"Expected an installed pipeline file at {path}")
+    text = path.read_bytes().decode()
+    matches = list(SETTING.finditer(text))
+    if len(matches) != 1:
+        parser.error(f"Expected one SPREAD setting in {path}")
+    match = matches[0]
+    value = match[2]
+    if args.spread is not None:
+        value = str(args.spread)
+        updated = text[:match.start(2)] + value + text[match.end(2):]
+        if updated != text:
+            write_setting(path, updated)
+    print(f"{args.preset}  SPREAD = {value}", flush=True)
+    if args.open:
+        os.execlp("kitty", "kitty", "-o", "custom_shaders=" + args.preset)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except OSError as error:
+        raise SystemExit(str(error))

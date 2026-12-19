@@ -1,6 +1,7 @@
 #language slang 2026
 import kitty_custom_shader_types;
 
+static const float SPREAD = 1.0;
 static const float TAU = 6.283185307;
 static const bool SEPARATE_COMPOSITOR = false;
 static const float INTERVALS = 16.0;
@@ -37,8 +38,12 @@ float3 terrain(float2 uv, float phase, float aspect) {
     float2 p = uv + float2(0.035 * boulders, 0.090 * bend + 0.012 * ripples);
     float crest = 0.19 + 0.53 * p.x + 0.13 * sin(6.25 * p.x - phase + 2.0);
     float swell = 0.12 + 0.33 * p.x + 0.095 * sin(8.0 * p.x + phase);
-    float ridge = gaussian(p, float2(0.69, crest), float2(0.46, 0.155));
-    float shelf = gaussian(p, float2(0.48, swell), float2(0.41, 0.150));
+    float extra = clamp(SPREAD, 0.5, 2.5) - 1.0;
+    float2 spreadScale = 1.0 + extra * float2(0.28, 0.42);
+    crest += extra * (0.30 - 0.19 * p.x);
+    swell += extra * (0.06 - 0.09 * p.x);
+    float ridge = gaussian(p, float2(0.69, crest), float2(0.46, 0.155) * spreadScale);
+    float shelf = gaussian(p, float2(0.48, swell), float2(0.41, 0.150) * spreadScale);
     float summit = gaussian(p, float2(0.80, 0.72) + 0.07 * drift, float2(0.12, 0.11));
     float basin = gaussian(p, float2(0.49, 0.45) + 0.07 * drift.yx, float2(0.105, 0.12));
     float elevation = 0.58 * ridge + 0.37 * shelf + 0.22 * summit - 0.21 * basin;
@@ -76,6 +81,7 @@ public float4 fragment_main(float4 color, KittyTextures t, KittyCustomShaderData
     float gray = dot(light, float3(0.2126, 0.7152, 0.0722));
     light = float3(gray, gray, gray);
     float focus = 0.25 + 0.75 * smoothstep(0.05, 0.81, uv.x + 0.14 * (1.0 - uv.y));
+    focus += (1.0 - focus) * 0.34 * clamp(SPREAD - 1.0, 0.0, 1.5);
     if (SEPARATE_COMPOSITOR) return float4(focus * light, 1.0);
     if (any(uv < 0.0) || any(uv > 1.0)) return color;
     float3 base = d.background.rgb;

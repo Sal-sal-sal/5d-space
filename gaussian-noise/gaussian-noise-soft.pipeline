@@ -1,0 +1,24 @@
+# 0.5 to 2.5. Use 1.0 for the original layout or 2.0 for a wider field.
+var float SPREAD = 1.0
+textures a b
+var bool MONO = false
+var int STYLE = 2
+
+startgroup
+    viewport_size 0.125 0.125
+    output_texture a
+    animation_step 0
+    shaders gaussian-noise-fx/ink
+endgroup
+
+startgroup
+    viewport_size 0.125 0.125
+    output_texture b
+    animation_step 0
+    shaders gaussian-noise-fx/soften
+endgroup
+
+startgroup
+    animation_step 42
+    shaders gaussian-noise-fx/field gaussian-noise-fx/compose
+endgroup
