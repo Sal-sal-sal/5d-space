@@ -6,6 +6,7 @@ This repository keeps the original Gaussian Wave shader alongside three smoother
 
 - `original/` contains the original colored topographic Gaussian Wave.
 - `soft/` contains a smoother colored version with broader forms and fewer fine details.
+- `hard/` contains sharper, denser topographic contours.
 - `monochrome/` contains a very soft black-and-white version.
 - `monochrome-contours/` contains a black-and-white version with more visible contour lines.
 
